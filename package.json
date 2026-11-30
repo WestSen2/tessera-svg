@@ -1,0 +1,52 @@
+{
+  "name": "tessera-svg",
+  "version": "1.0.0",
+  "description": "Deterministic generative SVG art engine and command-line studio",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "tessera": "./cli/tessera.js"
+  },
+  "files": [
+    "src/",
+    "cli/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage test/*.test.js",
+    "check": "node --check src/index.js && node --check cli/tessera.js",
+    "gallery": "node cli/tessera.js render flux --seed gallery-flux --width 1200 --height 800 --palette aurora --output docs/assets/flux-gallery.svg && node cli/tessera.js render contours --seed gallery-contours --width 1200 --height 800 --palette ember --output docs/assets/contours-gallery.svg && node cli/tessera.js render mosaic --seed gallery-mosaic --width 1200 --height 800 --palette tide --output docs/assets/mosaic-gallery.svg && node cli/tessera.js render constellation --seed gallery-constellation --width 1200 --height 800 --palette orchid --output docs/assets/constellation-gallery.svg"
+  },
+  "keywords": [
+    "generative-art",
+    "svg",
+    "creative-coding",
+    "poisson-disc",
+    "flow-field",
+    "cli",
+    "deterministic"
+  ],
+  "author": "WestSen2",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WestSen2/tessera-svg.git"
+  },
+  "homepage": "https://github.com/WestSen2/tessera-svg#readme",
+  "bugs": {
+    "url": "https://github.com/WestSen2/tessera-svg/issues"
+  }
+}
