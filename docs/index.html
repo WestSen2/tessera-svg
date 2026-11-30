@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tessera is a zero-dependency deterministic generative SVG art engine and CLI for Node.js.">
+  <title>Tessera | Deterministic generative SVG studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #071016;
+      --panel: #0c1820;
+      --panel-2: #101e28;
+      --text: #e9f3f5;
+      --muted: #96aeb5;
+      --line: rgba(167, 207, 215, .16);
+      --mint: #5eead4;
+      --blue: #7dd3fc;
+      --violet: #c4b5fd;
+      --pink: #f0abfc;
+      --max: 1180px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% -5%, rgba(94, 234, 212, .09), transparent 28rem),
+        radial-gradient(circle at 95% 8%, rgba(196, 181, 253, .08), transparent 30rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    a:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+    .wrap { width: min(var(--max), calc(100% - 40px)); margin-inline: auto; }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 750; letter-spacing: .12em; }
+    .brand-mark { width: 26px; height: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; transform: rotate(8deg); }
+    .brand-mark i { display: block; background: var(--mint); border-radius: 2px; }
+    .brand-mark i:nth-child(2) { background: var(--blue); }
+    .brand-mark i:nth-child(3) { background: var(--violet); }
+    .brand-mark i:nth-child(4) { background: var(--pink); }
+    .nav-links { display: flex; gap: 26px; align-items: center; font-size: 14px; color: var(--muted); }
+    .nav-links a { text-decoration: none; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links .repo { color: var(--text); border: 1px solid var(--line); padding: 7px 13px; border-radius: 999px; }
+    .hero { padding: 92px 0 72px; display: grid; grid-template-columns: 1.25fr .75fr; gap: 70px; align-items: end; }
+    .eyebrow { color: var(--mint); font: 600 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { font-size: clamp(50px, 7vw, 92px); line-height: .98; letter-spacing: -.055em; margin: 22px 0 28px; max-width: 800px; font-weight: 760; }
+    .gradient { background: linear-gradient(100deg, var(--mint), var(--blue) 42%, var(--violet) 74%, var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { font-size: clamp(18px, 2vw, 22px); line-height: 1.55; color: var(--muted); max-width: 650px; margin: 0; }
+    .hero-note { border-left: 1px solid var(--line); padding-left: 28px; color: var(--muted); font-size: 15px; }
+    .hero-note strong { display: block; color: var(--text); font-size: 28px; line-height: 1.25; margin: 10px 0 4px; font-weight: 600; }
+    .hero-note p { margin: 0 0 20px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 34px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; padding: 11px 17px; text-decoration: none; font-size: 14px; font-weight: 650; border: 1px solid var(--line); }
+    .button.primary { color: #06221e; background: var(--mint); border-color: var(--mint); }
+    .button.secondary { background: rgba(255,255,255,.025); }
+    .button:hover { transform: translateY(-1px); }
+    .command-bar { margin: 0 0 84px; border: 1px solid var(--line); background: rgba(8, 20, 27, .78); border-radius: 12px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.18); }
+    .command-title { display: flex; gap: 7px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    .command-title i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+    pre { margin: 0; overflow-x: auto; padding: 22px; font: 13px/1.8 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #c9dade; }
+    .prompt { color: var(--mint); user-select: none; }
+    .comment { color: #68858f; }
+    section { padding: 72px 0; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+    h2 { font-size: clamp(30px, 4vw, 46px); letter-spacing: -.035em; line-height: 1.12; margin: 8px 0 0; }
+    .section-head p { max-width: 410px; color: var(--muted); margin: 0; font-size: 15px; }
+    .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; transition: border-color .2s, transform .2s; }
+    .card:hover { border-color: rgba(94, 234, 212, .35); transform: translateY(-3px); }
+    .art-link { display: block; background: #09141c; overflow: hidden; }
+    .card img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; transition: transform .5s; }
+    .card:hover img { transform: scale(1.015); }
+    .card-body { padding: 22px 24px 24px; }
+    .card-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+    h3 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+    .recipe-id { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--mint); }
+    .card-body p { color: var(--muted); font-size: 14px; margin: 9px 0 18px; }
+    .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 14px; font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; color: #7f99a2; }
+    .card-meta a { color: var(--blue); text-decoration: none; }
+    .features { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--line); }
+    .feature { padding: 30px 26px; border-right: 1px solid var(--line); }
+    .feature:first-child { padding-left: 0; }
+    .feature:last-child { border-right: 0; }
+    .feature-number { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--mint); }
+    .feature h3 { font-size: 17px; margin: 18px 0 8px; }
+    .feature p { color: var(--muted); font-size: 13px; margin: 0; }
+    .split { display: grid; grid-template-columns: .8fr 1.2fr; gap: 70px; align-items: start; }
+    .split > div > p { color: var(--muted); }
+    .code-panel { border: 1px solid var(--line); border-radius: 12px; background: #08131a; overflow: hidden; }
+    .code-label { padding: 10px 18px; font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); border-bottom: 1px solid var(--line); }
+    .keyword { color: var(--violet); }
+    .function { color: var(--blue); }
+    .string { color: var(--mint); }
+    .algorithm-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .algorithm { background: var(--panel); padding: 28px; }
+    .algorithm h3 { font-size: 17px; margin-bottom: 10px; }
+    .algorithm p { font-size: 13px; color: var(--muted); margin: 0; }
+    .algorithm code { color: var(--mint); }
+    .cta { margin: 70px 0; padding: 50px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(115deg, rgba(94,234,212,.07), rgba(196,181,253,.06)); display: flex; justify-content: space-between; gap: 30px; align-items: center; }
+    .cta h2 { font-size: 32px; margin: 0 0 10px; }
+    .cta p { margin: 0; color: var(--muted); }
+    footer { border-top: 1px solid var(--line); padding: 28px 0 40px; display: flex; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 12px; }
+    footer a { color: var(--text); text-decoration: none; }
+    @media (max-width: 850px) {
+      .hero, .split { grid-template-columns: 1fr; gap: 36px; }
+      .hero { padding-top: 64px; }
+      .hero-note { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; border-left: 0; border-top: 1px solid var(--line); padding: 24px 0 0; }
+      .features { grid-template-columns: 1fr 1fr; }
+      .feature:nth-child(2) { border-right: 0; }
+      .feature:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .feature:first-child { padding-left: 26px; }
+      .algorithm-list { grid-template-columns: 1fr; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 16px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { width: min(var(--max), calc(100% - 24px)); }
+      .nav-links a:not(.repo) { display: none; }
+      .hero { padding-top: 48px; }
+      .hero-note { grid-template-columns: 1fr; }
+      .gallery { grid-template-columns: 1fr; }
+      .command-bar { margin-bottom: 50px; }
+      section { padding: 48px 0; }
+      .features { grid-template-columns: 1fr; }
+      .feature { border-right: 0; border-bottom: 1px solid var(--line); padding-left: 0; }
+      .feature:first-child { padding-left: 0; }
+      .feature:last-child { border-bottom: 0; }
+      .cta { display: block; padding: 30px; }
+      .cta .button { margin-top: 24px; }
+      footer { display: block; }
+      footer span { display: block; margin-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav" aria-label="Project navigation">
+      <a class="brand" href="#top" aria-label="Tessera home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        TESSERA
+      </a>
+      <div class="nav-links">
+        <a href="#gallery">Gallery</a>
+        <a href="#library">Library</a>
+        <a href="api.md">API</a>
+        <a class="repo" href="https://github.com/WestSen2/tessera-svg">GitHub ↗</a>
+      </div>
+    </nav>
+  </div>
+
+  <main id="top" class="wrap">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">Generative SVG engine + CLI</div>
+        <h1>One seed.<br><span class="gradient">Infinite worlds.</span></h1>
+        <p class="lead">Tessera turns deterministic algorithms into intricate, resolution-independent art. Four composed recipes, a reusable geometry toolkit, and zero runtime dependencies.</p>
+        <div class="actions">
+          <a class="button primary" href="#gallery">Explore the gallery</a>
+          <a class="button secondary" href="https://github.com/WestSen2/tessera-svg#install">Install from GitHub</a>
+        </div>
+      </div>
+      <aside class="hero-note" aria-label="Project facts">
+        <div><strong>4</strong><p>distinct art recipes</p></div>
+        <div><strong>0</strong><p>runtime dependencies</p></div>
+        <div><strong>30</strong><p>automated tests</p></div>
+      </aside>
+    </header>
+
+    <div class="command-bar" aria-label="Command-line example">
+      <div class="command-title" aria-hidden="true"><i></i><i></i><i></i></div>
+      <pre><span class="comment"># Install the studio</span>
+<span class="prompt">$</span> npm install github:WestSen2/tessera-svg
+
+<span class="comment"># Render a reproducible original</span>
+<span class="prompt">$</span> npx tessera render flux --seed midnight --palette aurora -o midnight.svg
+Rendered flux → midnight.svg</pre>
+    </div>
+
+    <section id="gallery">
+      <div class="section-head">
+        <div><div class="eyebrow">Generated, not illustrated</div><h2>The seed gallery</h2></div>
+        <p>Every artwork is a real SVG produced by the Tessera CLI. Select any piece to inspect its original vector markup.</p>
+      </div>
+      <div class="gallery">
+        <article class="card">
+          <a class="art-link" href="assets/flux-gallery.svg" aria-label="Open Flux SVG"><img src="assets/flux-gallery.svg" alt="Flowing mint, blue, and violet lines across a dark field" loading="lazy"></a>
+          <div class="card-body">
+            <div class="card-top"><h3>Flux</h3><span class="recipe-id">01 / flow field</span></div>
+            <p>Collision-aware currents integrate through a smooth fractal field, with layered light and quiet midpoint accents.</p>
+            <div class="card-meta"><span>seed: gallery-flux · aurora</span><a href="assets/flux-gallery.svg">View SVG ↗</a></div>
+          </div>
+        </article>
+        <article class="card">
+          <a class="art-link" href="assets/contours-gallery.svg" aria-label="Open Contour Atlas SVG"><img src="assets/contours-gallery.svg" alt="Dense warm topographic contours on a dark brown background" loading="lazy"></a>
+          <div class="card-body">
+            <div class="card-top"><h3>Contour Atlas</h3><span class="recipe-id">02 / scalar field</span></div>
+            <p>Marching squares surveys an invented terrain of fractal noise, Gaussian peaks, valleys, and index contours.</p>
+            <div class="card-meta"><span>seed: gallery-contours · ember</span><a href="assets/contours-gallery.svg">View SVG ↗</a></div>
+          </div>
+        </article>
+        <article class="card">
+          <a class="art-link" href="assets/mosaic-gallery.svg" aria-label="Open Tessera Mosaic SVG"><img src="assets/mosaic-gallery.svg" alt="Irregular translucent blue and green Voronoi tiles" loading="lazy"></a>
+          <div class="card-body">
+            <div class="card-top"><h3>Tessera Mosaic</h3><span class="recipe-id">03 / Voronoi</span></div>
+            <p>Poisson-spaced sites become bounded ceramic cells with translucent glazes, engraved insets, and maker's marks.</p>
+            <div class="card-meta"><span>seed: gallery-mosaic · tide</span><a href="assets/mosaic-gallery.svg">View SVG ↗</a></div>
+          </div>
+        </article>
+        <article class="card">
+          <a class="art-link" href="assets/constellation-gallery.svg" aria-label="Open Signal Constellation SVG"><img src="assets/constellation-gallery.svg" alt="Violet stars connected by fine lines and dotted orbital arcs" loading="lazy"></a>
+          <div class="card-body">
+            <div class="card-top"><h3>Signal Constellation</h3><span class="recipe-id">04 / spatial graph</span></div>
+            <p>A spatially balanced star chart with local signal networks, curved orbits, luminous halos, and beacon glyphs.</p>
+            <div class="card-meta"><span>seed: gallery-constellation · orchid</span><a href="assets/constellation-gallery.svg">View SVG ↗</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-label="Project features">
+      <div class="features">
+        <article class="feature"><span class="feature-number">A / Reproducible</span><h3>Same input, same bytes</h3><p>Explicit seeds, stable integer RNG, named forks, and no timestamps or host metadata.</p></article>
+        <article class="feature"><span class="feature-number">B / Composable</span><h3>Primitives, not presets</h3><p>Use the fields, samplers, geometry, and SVG tools to build recipes of your own.</p></article>
+        <article class="feature"><span class="feature-number">C / Practical</span><h3>Library and CLI</h3><p>Native ESM, handwritten declarations, strict arguments, and helpful command errors.</p></article>
+        <article class="feature"><span class="feature-number">D / Lightweight</span><h3>Nothing else required</h3><p>Node 20+, local computation, text assets, and zero production dependencies.</p></article>
+      </div>
+    </section>
+
+    <section id="library">
+      <div class="split">
+        <div>
+          <div class="eyebrow">A small, expressive API</div>
+          <h2>Art is a function.</h2>
+          <p>Call a recipe directly or dispatch through the registry. Configure dimensions, palette, density, and seed. The result is a complete accessible SVG string, ready for a file, response, or inline document.</p>
+          <a class="button secondary" href="api.md">Read the API reference</a>
+        </div>
+        <div class="code-panel">
+          <div class="code-label">render.mjs</div>
+          <pre><span class="keyword">import</span> { writeFile } <span class="keyword">from</span> <span class="string">'node:fs/promises'</span>;
+<span class="keyword">import</span> { <span class="function">renderRecipe</span> } <span class="keyword">from</span> <span class="string">'tessera-svg'</span>;
+
+<span class="keyword">const</span> svg = <span class="function">renderRecipe</span>(<span class="string">'mosaic'</span>, {
+  width: <span class="string">1400</span>,
+  height: <span class="string">1000</span>,
+  seed: <span class="string">'weekend-project'</span>,
+  palette: <span class="string">'solstice'</span>,
+  density: <span class="string">1.2</span>
+});
+
+<span class="keyword">await</span> <span class="function">writeFile</span>(<span class="string">'mosaic.svg'</span>, svg, <span class="string">'utf8'</span>);</pre>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div><div class="eyebrow">Under the surface</div><h2>Real algorithms, readable output.</h2></div>
+        <p>The implementation is compact enough to study and documented enough to extend.</p>
+      </div>
+      <div class="algorithm-list">
+        <article class="algorithm"><h3>Bridson sampling</h3><p>Poisson-disc points use a <code>r / √2</code> spatial grid, active list, and fixed candidate budget for expected linear sampling work.</p></article>
+        <article class="algorithm"><h3>RK4 integration</h3><p>Fourth-order Runge-Kutta traces smooth streamlines in both directions, with bounds and spatial-clearance stops.</p></article>
+        <article class="algorithm"><h3>Computational geometry</h3><p>Marching squares interpolates contour crossings. Half-plane clipping builds bounded Voronoi cells without a dependency.</p></article>
+      </div>
+      <div class="actions"><a class="button secondary" href="architecture.md">Explore the architecture</a><a class="button secondary" href="recipes.md">Read the recipe guide</a></div>
+    </section>
+
+    <aside class="cta">
+      <div><h2>Make your first edition.</h2><p>Clone the repository, choose a seed, and render something nobody has seen before.</p></div>
+      <a class="button primary" href="https://github.com/WestSen2/tessera-svg">Open on GitHub ↗</a>
+    </aside>
+  </main>
+
+  <div class="wrap">
+    <footer>
+      <a href="#top">TESSERA / deterministic SVG studio</a>
+      <span>MIT License · Node 20+ · Zero runtime dependencies · <a href="https://github.com/WestSen2/tessera-svg/actions">CI</a></span>
+    </footer>
+  </div>
+</body>
+</html>
