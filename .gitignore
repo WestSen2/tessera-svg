@@ -1,0 +1,9 @@
+node_modules/
+.tmp/
+coverage/
+.nyc_output/
+*.tgz
+.DS_Store
+*.log
+.vscode/
+.idea/
