@@ -28,7 +28,7 @@
     "test": "node --test test/*.test.js",
     "test:coverage": "node --test --experimental-test-coverage test/*.test.js",
     "check": "node --check src/index.js && node --check cli/tessera.js",
-    "gallery": "node cli/tessera.js render flux --seed gallery-flux --width 1200 --height 800 --palette aurora --output docs/assets/flux-gallery.svg && node cli/tessera.js render contours --seed gallery-contours --width 1200 --height 800 --palette ember --output docs/assets/contours-gallery.svg && node cli/tessera.js render mosaic --seed gallery-mosaic --width 1200 --height 800 --palette tide --output docs/assets/mosaic-gallery.svg && node cli/tessera.js render constellation --seed gallery-constellation --width 1200 --height 800 --palette orchid --output docs/assets/constellation-gallery.svg"
+    "gallery": "node cli/tessera.js render flux --seed gallery-flux --width 600 --height 400 --density 1.5 --palette aurora --output docs/assets/flux-gallery.svg && node cli/tessera.js render contours --seed gallery-contours --width 600 --height 400 --density 0.25 --palette ember --output docs/assets/contours-gallery.svg && node cli/tessera.js render mosaic --seed gallery-mosaic --width 600 --height 400 --density 1.5 --palette tide --output docs/assets/mosaic-gallery.svg && node cli/tessera.js render constellation --seed gallery-constellation --width 600 --height 400 --density 1.5 --palette orchid --output docs/assets/constellation-gallery.svg"
   },
   "keywords": [
     "generative-art",

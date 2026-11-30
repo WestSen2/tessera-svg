@@ -53,7 +53,8 @@ export function flux(input = {}) {
     if (line.length < minimumPoints || !collision.isClear(line)) continue;
     collision.addLine(line);
     accepted += 1;
-    const data = smoothPath(line, 0.85);
+    const displayLine = line.filter((_, index) => index % 2 === 0 || index === line.length - 1);
+    const data = smoothPath(displayLine, 0.85);
     const color = rng.pick(palette.colors);
     const opacity = 0.48 + rng.next() * 0.4;
     const strokeWidth = 0.65 + rng.next() * Math.max(0.8, minDimension / 650);
