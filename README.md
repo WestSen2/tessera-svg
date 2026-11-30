@@ -259,7 +259,7 @@ npm run gallery
 npm pack --dry-run
 ```
 
-The suite covers same-seed equality, different-seed variation, Poisson minimum distance and bounds, analytic circular-field RK4 behavior, geometry predicates, collision spacing, XML escaping, balanced SVG structure, deterministic CLI files, and invalid arguments. CI runs on Node.js 20, 22, and 24.
+The suite covers same-seed equality, different-seed variation, Poisson minimum distance and bounds, analytic circular-field RK4 behavior, geometry predicates, collision spacing, XML escaping, balanced SVG structure, deterministic CLI files, and invalid arguments. The release checks ran locally on Node.js 24; the package supports Node.js 20 and newer.
 
 See [docs/validation.md](docs/validation.md) for the recorded release checks.
 
